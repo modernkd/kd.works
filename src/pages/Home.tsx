@@ -30,7 +30,7 @@ export default function Portfolio() {
     <>
       <MetaTags
         title="Home"
-        description="A creative portfolio website with interactive elements, built with React and TypeScript. Includes a real-time collaborative sound board app powered by PartyKit."
+        description="A creative portfolio website with interactive elements, built with React and TypeScript. Includes a real-time collaborative sound board app powered by PartyServer."
         image="/home-screenshot.webp"
         url="/"
       />

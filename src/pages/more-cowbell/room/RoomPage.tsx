@@ -34,6 +34,7 @@ interface Message {
   type: string;
   user?: User;
   users?: User[];
+  clips?: Record<string, string>;
   emoji?: string;
   sound?: string;
 }
@@ -86,7 +87,13 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
 
   const handleMessage = useCallback(
     (message: Message) => {
-      if (message.type === 'usersList') {
+      if (message.type === 'roomSounds') {
+        setCustomSounds(message.clips ?? {});
+      } else if (message.type === 'saveFailed') {
+        addMessage(setMessages, t('saveFailed'), 'custom');
+      } else if (message.type === 'roomFull') {
+        addMessage(setMessages, t('roomFull'), 'custom');
+      } else if (message.type === 'usersList') {
         setUsers(message.users || []);
       } else if (message.type === 'userJoined') {
         setUsers((prev) => [...prev, message.user!]);
@@ -188,20 +195,21 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
         console.error('Failed to parse saved custom sounds:', error);
       }
     }
-  }, [room]);
+  }, [room, isOnline]);
 
   useEffect(() => {
     if (isSignedIn && room && nickname.trim() && !roomOverride) {
       if (isOnline) {
-        // Online: connect to PartyKit
+        // Online: connect to PartyServer
         if (socketRef.current) {
           socketRef.current.close();
         }
 
         const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
         const socket = new PartySocket({
-          host: isLocalhost ? `${window.location.hostname}:54300` : 'more-cowbell.modernkd.partykit.dev',
-          room: room,
+          host: isLocalhost ? `${window.location.hostname}:54300` : 'more-cowbell.kevin.workers.dev',
+          party: 'room',
+          room: encodeURIComponent(room),
         });
 
         socket.addEventListener('open', () => {
@@ -221,6 +229,10 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
         });
 
         socketRef.current = socket;
+        return () => {
+          socketRef.current = null;
+          socket.close();
+        };
       } else {
         // Offline: simulate connection
         setIsConnected(true);
@@ -247,7 +259,7 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
   };
 
   const handleEmojiClick = (emoji: string) => {
-    const sound = soundMap[emoji] || customSounds[emoji];
+    const sound = customSounds[emoji] || soundMap[emoji];
     if (sound) {
       if (!isOnline || !socketRef.current) {
         // Play locally only when offline
@@ -259,7 +271,6 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
           JSON.stringify({
             type: 'sound',
             emoji,
-            sound,
           })
         );
       } else {
@@ -278,11 +289,16 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
       const reader = new FileReader();
       reader.onload = (e) => {
         const dataUrl = e.target?.result as string;
-        setCustomSounds((prev) => {
-          const newSounds = { ...prev, [selectedEmoji]: dataUrl };
-          localStorage.setItem(`customSounds_${room}`, JSON.stringify(newSounds));
-          return newSounds;
-        });
+        if (!isOnline || !socketRef.current)
+          setCustomSounds((prev) => {
+            const newSounds = { ...prev, [selectedEmoji]: dataUrl };
+            try {
+              localStorage.setItem(`customSounds_${room}`, JSON.stringify(newSounds));
+            } catch {
+              /* Keep in-memory playback when storage is full. */
+            }
+            return newSounds;
+          });
         if (isOnline && socketRef.current) {
           // Send to server if online
           socketRef.current.send(
@@ -337,12 +353,17 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
   };
 
   const handleDelete = (emoji: string) => {
-    setCustomSounds((prev) => {
-      const newSounds = { ...prev };
-      delete newSounds[emoji];
-      localStorage.setItem(`customSounds_${room}`, JSON.stringify(newSounds));
-      return newSounds;
-    });
+    if (!isOnline || !socketRef.current)
+      setCustomSounds((prev) => {
+        const newSounds = { ...prev };
+        delete newSounds[emoji];
+        try {
+          localStorage.setItem(`customSounds_${room}`, JSON.stringify(newSounds));
+        } catch {
+          /* Keep in-memory playback when storage is full. */
+        }
+        return newSounds;
+      });
     if (isOnline && socketRef.current) {
       // Send to server if online
       socketRef.current.send(
@@ -381,7 +402,7 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
       {roomOverride ? null : (
         <MetaTags
           title={`Room: ${room}`}
-          description="Real-time collaborative emoji sound board. Play sounds together with others in this room using PartyKit."
+          description="Real-time collaborative emoji sound board. Play sounds together with others in this room using PartyServer."
           image="/room-screenshot.webp"
           url={`/more-cowbell/room/${encodeURIComponent(room)}`}
         />

@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -35,9 +35,9 @@ jobs:
           npm run dev &
           sleep 10
 
-      - name: Start partykit server
+      - name: Start rooms server
         run: |
-          npm run partykit &
+          npm run rooms &
           sleep 10
 
       - name: Take screenshots

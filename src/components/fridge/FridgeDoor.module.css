@@ -4,3 +4,59 @@
   flex-direction: column;
   border-radius: 40px;
 }
+
+.fridgecontent {
+  --fridge-outer-border-radius: 3.8rem;
+  --fridge-inner-border-radius: 3.6rem;
+  --enamel:
+    linear-gradient(
+      90deg,
+      #39160066,
+      #fff4 2.5%,
+      #fff1 6%,
+      transparent 13%,
+      transparent 82%,
+      #45160019 93%,
+      #fff5 97%,
+      #42180066
+    ),
+    linear-gradient(165deg, #fff3, transparent 48%, #52160018), var(--fridge-body-bg);
+  --chrome: linear-gradient(
+    #535451,
+    #fafafa 9%,
+    #adb9bd 29%,
+    white 44%,
+    #474342 50%,
+    #887d74 62%,
+    #f7ede0 85%,
+    #625a55
+  );
+  border-radius: var(--fridge-outer-border-radius);
+  box-shadow:
+    0 14px 0 -7px #383431,
+    7px 22px 32px #33160936;
+}
+
+.handle {
+  position: relative;
+  width: clamp(5rem, 24vw, 8rem);
+  height: 1.3rem;
+  border-radius: 60% 12px 12px 60%;
+  background: linear-gradient(90deg, #fff7, transparent 12% 78%, #0005 84%, #fffa 90%, transparent), var(--chrome);
+  box-shadow:
+    0 1px 1px #321906,
+    0 6px 6px #42180466,
+    0 12px 12px #42180433;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0 -4px auto;
+  width: 18%;
+  border-radius: 6px 10px 10px 6px;
+  background: var(--chrome);
+  box-shadow: -2px 1px 3px #35241488;
+}

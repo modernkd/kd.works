@@ -1,7 +1,7 @@
 .freezerSection {
   position: relative;
   height: 30rem;
-  border: 6px solid var(--fridge-border);
+  border: 3px solid color-mix(in srgb, var(--fridge-body-bg), black 40%);
   border-top-right-radius: var(--fridge-outer-border-radius);
   border-top-left-radius: var(--fridge-outer-border-radius);
   border-bottom: none;
@@ -14,9 +14,13 @@
   left: 0;
   width: 100%;
   height: 100%;
-  border: 2px solid var(--fridge-border);
-  border-bottom: 4px solid #777777;
-  background-color: var(--fridge-body-bg);
+  border: 1px solid #fff5;
+  border-bottom: 4px solid #302722;
+  background: var(--enamel);
+  box-shadow:
+    inset 0 4px 4px #fff7,
+    inset 0 -8px 10px #42120045,
+    inset 1px 0 3px #fff8;
   border-top-right-radius: var(--fridge-inner-border-radius);
   border-top-left-radius: var(--fridge-inner-border-radius);
   border-bottom-right-radius: 0.2rem;
@@ -98,21 +102,10 @@
 .fridgeHandleContainer {
   position: absolute;
   top: 90%;
-  right: 2%;
+  right: 5%;
 }
 .freezerHighlightRight {
-  position: absolute;
-  top: 0%;
-  right: 0;
-  width: 16px;
-  height: 100%;
-  background: linear-gradient(to left, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
-  border-top-right-radius: var(--fridge-inner-border-radius);
-  border-bottom-right-radius: var(--fridge-inner-border-radius);
-
-  [data-theme='dark'] & {
-    background: linear-gradient(to left, rgba(239, 236, 213, 0.8), rgba(239, 236, 213, 0));
-  }
+  display: none;
 }
 
 .freezerInterior {
@@ -216,15 +209,7 @@
 }
 
 .fridgeHandle {
-  width: 4rem;
-  height: 1rem;
-  cursor: pointer;
-  z-index: 10;
-  border-radius: 5px;
-  clip-path: polygon(0 25%, 100% 10%, 100% 90%, 0 75%);
-  background: linear-gradient(to right, var(--handle-main), var(--handle-main) 80%, var(--fridge-bg-tertiary) 80%);
-  box-shadow: inset -1px 0px 4px 0px #777777;
-  transition: transform 0.2s ease-in-out;
+  composes: handle from './FridgeDoor.module.css';
 }
 
 .fridgeHandle:hover {
@@ -276,4 +261,48 @@
 .eagleMagnet:hover {
   background-color: #a02020;
   transform: scale(1.05);
+}
+
+.freezerDoor {
+  background: radial-gradient(ellipse 75% 12% at 45% 0, #fffb, transparent), var(--enamel);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.freezerDoor::before {
+  content: 'KD.WORKS';
+  display: block;
+  width: fit-content;
+  margin: 2.5rem auto 0;
+  font:
+    900 1.45rem Arial,
+    sans-serif;
+  letter-spacing: 0.22em;
+  background: var(--chrome);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 #44382e) drop-shadow(1px 3px 2px #4f210580);
+}
+
+.mooseMagnet,
+.eagleMagnet,
+.cowbellMagnet {
+  border: 1px solid #0003;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px 2px #fff8,
+    inset 0 -2px 3px #0003,
+    0 3px #45362c,
+    2px 6px 6px #35170966;
+}
+
+@media (max-width: 480px) {
+  .mooseMagnetContainer {
+    top: 55%;
+    left: 47%;
+  }
+  .eagleMagnetContainer {
+    top: 60%;
+    left: 66%;
+  }
 }

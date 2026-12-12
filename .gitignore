@@ -34,8 +34,9 @@ yarn-error.log*
 *.tsbuildinfo
 test-results/more-cowbell-More-Cowbell--07fd0-d-custom-sound-successfully-chromium/trace.zip
 
-# partykit
-.partykit/
+# Local Worker state
+.wrangler/
+.dev.vars*
 
 *storybook.log
 storybook-static
