@@ -15,10 +15,5 @@ const config: StorybookConfig = {
     };
     return config;
   },
-  env: (config) => ({
-    ...config,
-    VITE_SUPABASE_URL: 'https://mock-supabase-url.supabase.co',
-    VITE_SUPABASE_ANON_KEY: 'mock-anon-key',
-  }),
 };
 export default config;

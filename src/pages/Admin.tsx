@@ -6,8 +6,7 @@ import { useCookieState } from '../hooks/useCookieState';
 import { useLocale } from '../hooks/useLocale';
 import { MetaTags } from '../hooks/useMetaTags';
 import styles from './Admin.module.css';
-import { supabase } from '../lib/supabase';
-import type { User } from '@supabase/supabase-js';
+import { notesRequest } from '../lib/notes';
 import {
   useReactTable,
   getCoreRowModel,
@@ -162,7 +161,7 @@ const getColumns = (
 ];
 
 export default function Admin() {
-  const [user, setUser] = useState<User | null>(null);
+  const [adminKey, setAdminKey] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(false);
   const [locale, setLocale] = useLocale();
@@ -171,31 +170,6 @@ export default function Admin() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
-
-  // Check if user is already authenticated
-  useEffect(() => {
-    const checkUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      setUser(user);
-      if (user) {
-        fetchNotes();
-      }
-    };
-    checkUser();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchNotes();
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
 
   // Close dropdown when clicking outside or scrolling
   useEffect(() => {
@@ -217,117 +191,43 @@ export default function Admin() {
     };
   }, []);
 
-  const signIn = async () => {
+  async function fetchNotes(key: string) {
+    const response = await notesRequest('/admin/notes', { headers: { Authorization: 'Bearer ' + key } });
+    setNotes(await response.json());
+  }
+
+  async function signIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const key = String(new FormData(event.currentTarget).get('key') ?? '').trim();
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: 'admin@kd.works',
-        options: {
-          emailRedirectTo: `${window.location.origin}/admin`,
-          data: {
-            role: 'admin',
-          },
-        },
-      });
-
-      if (error) {
-        alert('Failed to send magic link');
-      } else {
-        alert('Magic link sent to admin@kd.works');
-      }
-    } catch (error) {
-      console.error('Auth error:', error);
-      alert('Failed to send magic link');
+      await fetchNotes(key);
+      setAdminKey(key);
+    } catch {
+      alert(t('adminLoginFailed'));
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
+  }
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
+  function signOut() {
+    setAdminKey('');
     setNotes([]);
-  };
+  }
 
-  const fetchNotes = async () => {
+  async function moderate(id: number, status: 'approved' | 'rejected' | 'delete') {
+    if (status === 'delete' && !confirm('Are you sure you want to permanently delete this note?')) return;
     try {
-      console.log('Fetching notes...');
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      console.log('Current user:', user);
-
-      const { data, error } = await supabase.from('notes').select('*').order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Fetch notes error:', error);
-        console.error('Error details:', error.message, error.details, error.hint);
-        console.error('Error code:', error.code);
-      } else {
-        console.log('Fetched notes:', data);
-        setNotes(data || []);
-      }
-    } catch (error) {
-      console.error('Fetch notes error:', error);
+      await notesRequest('/admin/notes/' + id, {
+        method: status === 'delete' ? 'DELETE' : 'PATCH',
+        headers: { Authorization: 'Bearer ' + adminKey, 'Content-Type': 'application/json' },
+        body: status === 'delete' ? undefined : JSON.stringify({ status }),
+      });
+      await fetchNotes(adminKey);
+    } catch {
+      alert(t('adminUpdateFailed'));
     }
-  };
-
-  const approveNote = async (noteId: number) => {
-    try {
-      console.log(`Approving note ${noteId}`);
-      const { error } = await supabase
-        .from('notes')
-        .update({
-          status: 'approved',
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', noteId);
-
-      if (error) {
-        console.error('Approve error:', error);
-        alert('Failed to approve note');
-      } else {
-        console.log(`Note ${noteId} approved successfully`);
-        fetchNotes();
-      }
-    } catch (error) {
-      console.error('Approve error:', error);
-      alert('Failed to approve note');
-    }
-  };
-
-  const rejectNote = async (noteId: number) => {
-    try {
-      const { error } = await supabase.from('notes').update({ status: 'rejected' }).eq('id', noteId);
-
-      if (error) {
-        alert('Failed to reject note');
-      } else {
-        fetchNotes();
-      }
-    } catch (error) {
-      console.error('Reject error:', error);
-      alert('Failed to reject note');
-    }
-  };
-
-  const deleteNote = async (noteId: number) => {
-    if (!confirm('Are you sure you want to permanently delete this note?')) {
-      return;
-    }
-
-    try {
-      const { error } = await supabase.from('notes').delete().eq('id', noteId);
-
-      if (error) {
-        alert('Failed to delete note');
-      } else {
-        fetchNotes();
-      }
-    } catch (error) {
-      console.error('Delete error:', error);
-      alert('Failed to delete note');
-    }
-  };
+  }
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
@@ -370,24 +270,9 @@ export default function Admin() {
   const handleAction = async (action: string, noteId: number) => {
     setOpenDropdown(null);
 
-    switch (action) {
-      case 'approve':
-        await approveNote(noteId);
-        break;
-      case 'reject':
-        await rejectNote(noteId);
-        break;
-      case 'reapprove':
-        console.log(`Reapproving note ${noteId}`);
-        await approveNote(noteId);
-        break;
-      case 'archive':
-        await rejectNote(noteId); // Archive by rejecting approved notes
-        break;
-      case 'delete':
-        await deleteNote(noteId);
-        break;
-    }
+    if (action === 'approve' || action === 'reapprove') await moderate(noteId, 'approved');
+    if (action === 'archive' || action === 'reject') await moderate(noteId, 'rejected');
+    if (action === 'delete') await moderate(noteId, 'delete');
   };
 
   const columns = getColumns(t, toggleDropdown, openDropdown, handleAction);
@@ -411,7 +296,7 @@ export default function Admin() {
     }
   }, [isDarkMode]);
 
-  if (!user) {
+  if (!adminKey) {
     return (
       <>
         <MetaTags
@@ -430,13 +315,21 @@ export default function Admin() {
           linkText="fridge"
         />
         <main className={styles.adminContainer}>
-          <div className={styles.loginForm}>
+          <form className={styles.loginForm} onSubmit={signIn}>
             <h1>{t('adminLoginTitle')}</h1>
             <p>{t('adminLoginDescription')}</p>
-            <button onClick={signIn} disabled={loading} className={styles.loginButton}>
+            <input
+              type="password"
+              autoComplete="current-password"
+              name="key"
+              className={styles.emailInput}
+              aria-label={t('adminKey')}
+              required
+            />
+            <button type="submit" disabled={loading} className={styles.loginButton}>
               {loading ? t('adminSendingButton') : t('adminSendButton')}
             </button>
-          </div>
+          </form>
         </main>
         <Footer locale={locale} onLocaleChange={setLocale} />
       </>
