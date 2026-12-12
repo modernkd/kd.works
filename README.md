@@ -78,3 +78,9 @@ Deploy with `npm run deploy:rooms` in the personal Cloudflare account with the p
 - [Vite Documentation](https://vitejs.dev/)
 - [PartyServer Documentation](https://github.com/cloudflare/partykit/tree/main/packages/partyserver)
 - [React Router Documentation](https://reactrouter.com/home)
+
+## Fridge notes
+
+Run `npm run db:migrate` and `npm run notes` alongside Vite. The local Worker uses D1 on port 54301. For moderation, set a private `ADMIN_KEY` of at least 32 random characters in the Worker secret store. Never expose it as a Vite variable. The admin page keeps the key in memory until sign-out or refresh.
+
+For a local API test, start the local Worker with `npm run notes -- --var ADMIN_KEY:local-test-only-not-a-real-credential-1234` and run `node --test tests/notes.mjs`. The test key is only for local fixtures.

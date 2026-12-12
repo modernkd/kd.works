@@ -49,7 +49,7 @@ export default function StickyNotes({
     return null;
   }
 
-  const currentNote = notes[currentIndex];
+  const currentNote = notes[currentIndex % notes.length];
 
   return (
     <div className={`${styles.stickyNotesContainer} ${isDarkMode ? styles.dark : ''}`}>

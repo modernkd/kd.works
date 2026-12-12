@@ -1,92 +1,71 @@
-import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../lib/supabase';
+import { useEffect } from 'react';
+import { notesRequest } from '../../lib/notes';
 import ContactForm from './ContactForm';
-
 import type { QueuedSubmission } from '../../types';
 
 export interface ContactFormWrapperProps {
   isVisible?: boolean;
   onClose?: () => void;
-  initialQueuedSubmissions?: QueuedSubmission[];
   onSubmissionQueued?: (submission: QueuedSubmission) => void;
+}
+
+const key = 'queuedContactSubmissions';
+function readQueue(): QueuedSubmission[] {
+  const saved = JSON.parse(localStorage.getItem(key) || '[]');
+  // Older versions saved the form fields directly, without a retry ID.
+  return saved.map((entry: QueuedSubmission | QueuedSubmission['data']) =>
+    'data' in entry
+      ? entry
+      : {
+          id: crypto.randomUUID(),
+          timestamp: Date.now(),
+          data: entry,
+        }
+  );
+}
+
+async function send(entry: QueuedSubmission) {
+  await notesRequest('/notes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...entry.data, id: entry.id }),
+  });
+}
+
+async function retry() {
+  if (!navigator.onLine) return;
+  const entries = readQueue();
+  if (!entries.length) return;
+  localStorage.setItem(key, JSON.stringify(entries));
+  for (const entry of entries) {
+    await send(entry);
+    localStorage.setItem(key, JSON.stringify(readQueue().filter((item) => item.id !== entry.id)));
+  }
 }
 
 export default function ContactFormWrapper({
   isVisible = false,
   onClose,
-  initialQueuedSubmissions = [],
   onSubmissionQueued,
 }: ContactFormWrapperProps) {
-  const [queuedSubmissions, setQueuedSubmissions] = useState<QueuedSubmission[]>(initialQueuedSubmissions);
-
-  const processQueuedSubmissions = useCallback(
-    async (submissions: Array<{ name: string; email: string; title: string; message: string }>) => {
-      console.log('Processing queued submissions:', submissions.length);
-      // Process queued submissions by attempting to submit to Supabase
-      for (const submission of submissions) {
-        try {
-          console.log('Attempting to insert submission:', submission);
-          const { error } = await supabase.from('notes').insert([submission]);
-
-          if (!error) {
-            // Success - remove from our queue if it exists there
-            setQueuedSubmissions((prev) =>
-              prev.filter((s) => s.data.name !== submission.name || s.data.email !== submission.email)
-            );
-            console.log('Processed queued submission:', submission);
-          } else {
-            console.error('Failed to process queued submission:', error);
-          }
-        } catch (error) {
-          console.error('Failed to process queued submission:', error);
-        }
-      }
-    },
-    []
-  );
-
-  // Process queued submissions when online
   useEffect(() => {
-    if (navigator.onLine && queuedSubmissions.length > 0) {
-      processQueuedSubmissions(queuedSubmissions.map((s) => s.data));
+    function flush() {
+      void retry().catch(() => {
+        /* Keep unacknowledged notes for the next reconnect. */
+      });
     }
-  }, [processQueuedSubmissions, queuedSubmissions]);
+    flush();
+    window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+  }, []);
 
-  // Handle online/offline events
-  useEffect(() => {
-    const handleOnline = () => {
-      if (queuedSubmissions.length > 0) {
-        processQueuedSubmissions(queuedSubmissions.map((s) => s.data));
-      }
-    };
-
-    window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
-  }, [processQueuedSubmissions, queuedSubmissions]);
-
-  const handleFormSubmit = useCallback(
-    (formData: { name: string; email: string; title: string; message: string }) => {
-      const submission: QueuedSubmission = {
-        id: Date.now().toString(),
-        data: formData,
-        timestamp: Date.now(),
-      };
-
-      setQueuedSubmissions((prev) => [...prev, submission]);
-      onSubmissionQueued?.(submission);
-
-      // Close form after submission
-      onClose?.();
-    },
-    [onSubmissionQueued, onClose]
-  );
-
-  return (
-    <ContactForm
-      isVisible={isVisible}
-      onClose={onClose}
-      onSubmit={handleFormSubmit}
-      onProcessQueued={processQueuedSubmissions}
-    />
-  );
+  async function submit(data: QueuedSubmission['data']) {
+    const entry = { id: crypto.randomUUID(), timestamp: Date.now(), data };
+    const offline = !navigator.onLine;
+    if (offline) localStorage.setItem(key, JSON.stringify([...readQueue(), entry]));
+    else await send(entry);
+    onSubmissionQueued?.(entry);
+    return offline;
+  }
+  return <ContactForm isVisible={isVisible} onClose={onClose} onSubmit={submit} />;
 }

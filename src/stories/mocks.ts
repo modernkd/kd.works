@@ -1,41 +1,5 @@
 // Mock utilities for Storybook to avoid network dependencies
 
-// Mock Supabase client
-export const mockSupabase = {
-  auth: {
-    getUser: async () => ({ data: { user: null }, error: null }),
-    signInWithOtp: async () => ({ error: null }),
-    signOut: async () => {},
-    onAuthStateChange: () => ({
-      data: { subscription: { unsubscribe: () => {} } },
-    }),
-  },
-  from: () => ({
-    select: () => ({
-      order: () => ({
-        eq: () => ({
-          data: [],
-          error: null,
-        }),
-      }),
-      data: [],
-      error: null,
-    }),
-    update: () => ({
-      set: () => ({
-        eq: () => ({
-          error: null,
-        }),
-      }),
-    }),
-    delete: () => ({
-      eq: () => ({
-        error: null,
-      }),
-    }),
-  }),
-};
-
 // Mock PartyKit socket
 export class MockPartySocket {
   addEventListener = () => {};
@@ -86,9 +50,3 @@ export const mockUsers = [
 ];
 
 export const mockCustomSounds = {};
-
-// Mock environment variables for Storybook
-export const mockEnv = {
-  VITE_SUPABASE_URL: 'https://mock-supabase-url.supabase.co',
-  VITE_SUPABASE_ANON_KEY: 'mock-anon-key',
-};
