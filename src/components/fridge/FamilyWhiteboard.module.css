@@ -35,3 +35,16 @@
 .whiteboardCanvas.dark {
   border-color: var(--border);
 }
+
+.whiteboard,
+.whiteboard.dark {
+  border: 7px solid transparent;
+  background:
+    linear-gradient(125deg, #fff2, transparent 55%),
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, #777, #fff 15%, #999 36%, #eee 60%, #888 90%, #ddd) border-box;
+  box-shadow:
+    inset 1px 2px 5px #0003,
+    0 2px 0 #635d52,
+    2px 6px 8px #40170055;
+}

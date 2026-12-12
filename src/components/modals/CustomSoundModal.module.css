@@ -171,3 +171,42 @@
     font-size: 0.875rem;
   }
 }
+
+.sources {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0.5rem;
+}
+
+.record {
+  padding: 0.65rem;
+  font-weight: 600;
+  color: white;
+  background: #ad2438;
+  border: none;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.sources button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.fileHint {
+  overflow-wrap: anywhere;
+}
+
+.discard {
+  color: var(--text-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}

@@ -33,7 +33,7 @@ Real-time collaborative emoji sound board where users can join rooms and play so
 
 - **Frontend**: Vite, React, TypeScript, React Router
 - **Styling**: CSS modules
-- **Real-time**: PartyKit
+- **Real-time**: PartyServer
 
 ## Getting Started
 
@@ -61,18 +61,20 @@ npm run screenshots
 
 This will start the dev server if needed, capture screenshots of all pages, and update the social media preview images.
 
-## PartyKit Setup
+## PartyServer Setup
 
-For the real-time features, start the PartyKit server alongside the Vite dev server:
+For the real-time features, start PartyServer alongside the Vite dev server:
 
 ```bash
-npm run partykit
+npm run rooms
 ```
 
-This runs the PartyKit development server on port 54300.
+This runs the local Worker on port 54300. With Node 22 or later, run `node --test tests/rooms.mjs` to verify sharing, playback and deletion.
+
+Deploy with `npm run deploy:rooms` in the personal Cloudflare account with the private `kdworks-cowbell-clips` R2 bucket. Each Durable Object manages one room. Room names act as shared links. Anyone in a room can play, replace or remove clips.
 
 ## Learn More
 
 - [Vite Documentation](https://vitejs.dev/)
-- [PartyKit Documentation](https://docs.partykit.io)
+- [PartyServer Documentation](https://github.com/cloudflare/partykit/tree/main/packages/partyserver)
 - [React Router Documentation](https://reactrouter.com/home)

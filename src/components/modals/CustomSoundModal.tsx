@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { useMessageRecorder } from './useMessageRecorder';
 import BaseModal from './BaseModal';
 import styles from './CustomSoundModal.module.css';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +16,21 @@ interface CustomSoundModalProps {
   onSubmit: () => void;
 }
 
-export default function CustomSoundModal({
+export default function CustomSoundModal(props: CustomSoundModalProps) {
+  return props.isOpen ? <SoundEditor {...props} /> : null;
+}
+
+function AudioPreview({ file }: { file: File }) {
+  const player = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    if (player.current) player.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return <audio controls ref={player} className={styles.preview} />;
+}
+
+function SoundEditor({
   isOpen,
   isEditing,
   selectedEmoji,
@@ -25,6 +40,10 @@ export default function CustomSoundModal({
   onFileChange,
   onSubmit,
 }: CustomSoundModalProps) {
+  const recorder = useMessageRecorder(onFileChange);
+  const { phase, start, stop } = recorder;
+  const tooLarge = (selectedFile?.size ?? 0) > 1024 * 1024;
+  const busy = phase !== 'idle';
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLElement>(null);
   const { t } = useTranslation();
@@ -52,9 +71,9 @@ export default function CustomSoundModal({
     <>
       <button
         onClick={onSubmit}
-        disabled={!selectedEmoji || !selectedFile}
+        disabled={tooLarge || busy || !selectedEmoji || !selectedFile}
         className={styles.submitButton}
-        aria-label={`Upload sound`}
+        aria-label={t('uploadSound')}
       >
         {t('uploadSound')}
       </button>
@@ -78,33 +97,63 @@ export default function CustomSoundModal({
           ['data-theme']: document.documentElement.getAttribute('data-theme'),
           style: {
             width: '100%',
-            height: '350px',
+            height: 'clamp(200px, 32vh, 300px)',
           },
         })}
         {selectedEmoji && <p className={styles.emojiDisplay}>{selectedEmoji}</p>}
       </div>
 
       <div className={styles.formGroup}>
-        <label className={styles.label}>{t('chooseAudioFile')}</label>
-        <div className={styles.fileInput}>
+        <div className={styles.sources}>
+          <button
+            type="button"
+            className={styles.record}
+            disabled={busy && phase !== 'recording'}
+            onClick={phase === 'recording' ? stop : start}
+          >
+            {phase === 'recording' ? t('stopRecording') : t('recordMessage')}
+          </button>
           <input
             type="file"
             ref={fileInputRef}
             accept="audio/*"
-            onChange={(e) => onFileChange(e.target.files?.[0] || null)}
-            className={styles.hiddenInput}
+            hidden
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) {
+                recorder.clearError();
+                onFileChange(file);
+              }
+              event.target.value = '';
+            }}
           />
-          <button
-            type="button"
-            onClick={handleFileInputClick}
-            className={styles.fileButton}
-            aria-label={t('chooseAudioFile')}
-          >
-            {selectedFile ? selectedFile.name : t('chooseFile')}
+          <button type="button" disabled={busy} onClick={handleFileInputClick} className={styles.fileButton}>
+            {t('chooseFile')}
           </button>
         </div>
-        {!selectedFile && <p className={styles.fileHint}>{t('noFileChosen')}</p>}
+        <p className={styles.fileHint} role="status">
+          {tooLarge ? t('clipTooLarge') : <RecordingStatus recorder={recorder} file={selectedFile} />}
+        </p>
+        {selectedFile && !busy && (
+          <>
+            <AudioPreview file={selectedFile} />
+            <button type="button" className={styles.discard} onClick={() => onFileChange(null)}>
+              {t('discardAudio')}
+            </button>
+          </>
+        )}
       </div>
     </BaseModal>
   );
+}
+
+function RecordingStatus({ recorder, file }: { recorder: ReturnType<typeof useMessageRecorder>; file: File | null }) {
+  const { t } = useTranslation();
+  const { phase, seconds, limit, error } = recorder;
+  if (phase === 'recording') return t('recordTime', { seconds, limit });
+  if (phase === 'requesting') return t('micRequest');
+  if (phase === 'finishing') return t('preparingAudio');
+  if (error) return t(error);
+  return file?.name || t('recordLimit', { limit });
 }

@@ -67,7 +67,7 @@ const pageMeta = {
   '/more-cowbell': {
     title: 'More Cowbell | kd davis',
     description:
-      'Real-time collaborative emoji sound board app. Join a room and play sounds together with others in real-time using PartyKit.',
+      'Real-time collaborative emoji sound board app. Join a room and play sounds together with others in real-time using PartyServer.',
     image: 'https://kd.works/more-cowbell-screenshot.webp',
   },
 };
@@ -103,7 +103,7 @@ app.get('/more-cowbell/room/:room', (req, res) => {
   const meta = {
     title: `Room: ${room} | kd davis`,
     description:
-      'Real-time collaborative emoji sound board. Play sounds together with others in this room using PartyKit.',
+      'Real-time collaborative emoji sound board. Play sounds together with others in this room using PartyServer.',
     image: 'https://kd.works/room-screenshot.webp',
   };
   handleMetaPage(req, res, meta);

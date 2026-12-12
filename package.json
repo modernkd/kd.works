@@ -6,12 +6,11 @@
   "scripts": {
     "dev": "vite",
     "generate:favicons": "node src/scripts/generateFavicons.js",
-    "build": "npm run generate:favicons && tsc && vite build",
+    "build": "npm run generate:favicons && tsc -p worker && tsc && vite build",
     "build:ssr": "tsc && vite build --ssr src/entry-server.tsx",
     "serve:ssr": "node server.js",
     "preview": "vite preview",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-    "partykit": "npx partykit dev --port 54300",
     "screenshots": "node src/scripts/take-screenshots.js",
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
@@ -19,7 +18,9 @@
     "chromatic": "npx chromatic",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "rooms": "wrangler dev --port 54300",
+    "deploy:rooms": "wrangler deploy"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",
@@ -33,7 +34,7 @@
     "howler": "^2.2.4",
     "i18next": "^23.7.6",
     "i18next-browser-languagedetector": "^7.2.0",
-    "partykit": "^0.0.115",
+    "partyserver": "0.5.10",
     "partysocket": "^1.1.5",
     "postgres": "^3.4.7",
     "prism-react-renderer": "^2.4.1",
@@ -46,6 +47,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^4.1.1",
+    "@cloudflare/workers-types": "^5.20261006.1",
     "@eslint/eslintrc": "^3",
     "@playwright/test": "^1.47.0",
     "@storybook/addon-a11y": "^9.1.10",
@@ -75,7 +77,8 @@
     "ts-unused-exports": "^11.0.1",
     "typescript": "^5",
     "vite": "^5.0.8",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wrangler": "4.151.0"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,css,md}": "prettier --write"

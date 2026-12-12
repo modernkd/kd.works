@@ -24,8 +24,8 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    # Cache static assets aggressively
-    Cache-Control = "public, max-age=31536000, immutable"
+    # Revalidate SPA routes. Hashed assets use the immutable rules below.
+    Cache-Control = "public, max-age=0, must-revalidate"
     # CORS headers
     Access-Control-Allow-Origin = "*"
     Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, OPTIONS"
