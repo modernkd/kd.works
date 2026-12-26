@@ -35,9 +35,11 @@
 
 .button {
   width: 100%;
+  min-height: 44px;
   background-color: var(--accent);
-  color: white;
-  padding: 0.5rem;
+  color: var(--accent-contrast, #ffffff);
+  font-weight: 500;
+  padding: 0.625rem;
   border-radius: 0.25rem;
   border: none;
   cursor: pointer;

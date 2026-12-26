@@ -40,3 +40,6 @@ test-results/more-cowbell-More-Cowbell--07fd0-d-custom-sound-successfully-chromi
 
 *storybook.log
 storybook-static
+
+# Local PartyKit state
+.partykit/

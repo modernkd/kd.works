@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BrowserRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import MoreCowbellHome from '../pages/more-cowbell/Home';
 import { ThemeProvider } from './ThemeProvider';
 
@@ -13,11 +12,9 @@ const meta = {
       const storyTheme = context.parameters?.theme || context.globals?.theme || 'light';
       return (
         <ThemeProvider initialTheme={storyTheme}>
-          <HelmetProvider>
-            <BrowserRouter>
-              <Story />
-            </BrowserRouter>
-          </HelmetProvider>
+          <BrowserRouter>
+            <Story />
+          </BrowserRouter>
         </ThemeProvider>
       );
     },
@@ -37,7 +34,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const LightMode: Story = {
-  name: 'Light Mode',
   globals: {
     theme: 'light',
   },
@@ -50,7 +46,6 @@ export const LightMode: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark Mode',
   globals: {
     theme: 'dark',
   },

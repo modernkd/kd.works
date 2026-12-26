@@ -60,6 +60,7 @@ export default function ContactForm({ isVisible, onClose, onSubmit }: ContactFor
           name="name"
           maxLength={255}
           placeholder={t('contactNamePlaceholder')}
+          aria-label={t('contactNamePlaceholder')}
           value={formData.name}
           onChange={handleInputChange}
           required
@@ -69,6 +70,7 @@ export default function ContactForm({ isVisible, onClose, onSubmit }: ContactFor
           name="title"
           maxLength={255}
           placeholder={t('contactTitlePlaceholder')}
+          aria-label={t('contactTitlePlaceholder')}
           value={formData.title}
           onChange={handleInputChange}
           required
@@ -79,6 +81,7 @@ export default function ContactForm({ isVisible, onClose, onSubmit }: ContactFor
           name="email"
           maxLength={255}
           placeholder={t('contactEmailPlaceholder')}
+          aria-label={t('contactEmailPlaceholder')}
           value={formData.email}
           onChange={handleInputChange}
           required
@@ -88,6 +91,7 @@ export default function ContactForm({ isVisible, onClose, onSubmit }: ContactFor
           name="message"
           maxLength={10000}
           placeholder={t('contactMessagePlaceholder')}
+          aria-label={t('contactMessagePlaceholder')}
           value={formData.message}
           onChange={handleInputChange}
           required

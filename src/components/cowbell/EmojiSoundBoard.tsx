@@ -30,14 +30,14 @@ export default function EmojiSoundBoard({
         </button>
       </div>
 
-      <div className={styles.emojiGrid} role="grid">
+      <div className={styles.emojiGrid} role="group" aria-label={t('emojiSoundsTitle')}>
         {allEmojis.map((emoji) => (
           <button
             key={emoji}
+            type="button"
             onClick={() => onEmojiClick(emoji)}
             className={styles.emojiButton}
             aria-label={`${t('playSoundFor')} ${emoji}`}
-            role="gridcell"
           >
             {emoji}
           </button>

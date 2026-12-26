@@ -7,46 +7,28 @@ interface BouncingKdProps {
 }
 
 export default function BouncingKd({ isBouncing = false, initialPosition }: BouncingKdProps) {
-  const screenWidthRef = React.useRef(window.innerWidth);
-  const screenHeightRef = React.useRef(window.innerHeight);
+  const screenWidthRef = React.useRef(typeof window !== 'undefined' ? window.innerWidth : 1024);
+  const screenHeightRef = React.useRef(typeof window !== 'undefined' ? window.innerHeight : 768);
+  const elementRef = React.useRef<HTMLDivElement>(null);
 
-  const positionRef = React.useRef(initialPosition || { x: 0, y: 0 });
-  const speed = 20;
-  const angle = Math.random() * 2 * Math.PI;
-  const directionRef = React.useRef({
-    dx: speed * Math.cos(angle),
-    dy: speed * Math.sin(angle),
-  });
-
-  const [currentX, setCurrentX] = React.useState(initialPosition?.y || 0);
-  const [currentY, setCurrentY] = React.useState(initialPosition?.x || 0);
+  const positionRef = React.useRef({ x: initialPosition?.x ?? 0, y: initialPosition?.y ?? 0 });
+  const directionRef = React.useRef<{ dx: number; dy: number } | null>(null);
   const [color, setColor] = React.useState('#f0f');
 
-  const updatePosition = () => {
-    if (!isBouncing) return;
-
-    positionRef.current.x += directionRef.current.dx;
-    positionRef.current.y += directionRef.current.dy;
-
-    if (positionRef.current.x <= 0) {
-      positionRef.current.x = 0;
-      directionRef.current.dx = -directionRef.current.dx;
-    } else if (positionRef.current.x + 50 >= screenWidthRef.current) {
-      positionRef.current.x = screenWidthRef.current - 50;
-      directionRef.current.dx = -directionRef.current.dx;
+  React.useEffect(() => {
+    if (directionRef.current === null) {
+      const speed = 2.5;
+      const angle = Math.random() * 2 * Math.PI;
+      directionRef.current = {
+        dx: speed * Math.cos(angle),
+        dy: speed * Math.sin(angle),
+      };
     }
-
-    if (positionRef.current.y <= 0) {
-      positionRef.current.y = 0;
-      directionRef.current.dy = -directionRef.current.dy;
-    } else if (positionRef.current.y + 50 >= screenHeightRef.current) {
-      positionRef.current.y = screenHeightRef.current - 50;
-      directionRef.current.dy = -directionRef.current.dy;
+    const el = elementRef.current;
+    if (el) {
+      el.style.transform = `translate3d(${positionRef.current.x}px, ${positionRef.current.y}px, 0)`;
     }
-
-    setCurrentX(positionRef.current.y);
-    setCurrentY(positionRef.current.x);
-  };
+  }, []);
 
   React.useEffect(() => {
     const handleResize = () => {
@@ -55,36 +37,67 @@ export default function BouncingKd({ isBouncing = false, initialPosition }: Boun
     };
 
     window.addEventListener('resize', handleResize);
-
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   React.useEffect(() => {
-    const timer = setInterval(updatePosition, 100);
+    if (!isBouncing) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
-    return () => clearInterval(timer);
+    let frameId = 0;
+    const step = () => {
+      const dir = directionRef.current;
+      const el = elementRef.current;
+      if (dir && el) {
+        positionRef.current.x += dir.dx;
+        positionRef.current.y += dir.dy;
+
+        if (positionRef.current.x <= 0) {
+          positionRef.current.x = 0;
+          dir.dx = -dir.dx;
+        } else if (positionRef.current.x + 50 >= screenWidthRef.current) {
+          positionRef.current.x = Math.max(0, screenWidthRef.current - 50);
+          dir.dx = -dir.dx;
+        }
+
+        if (positionRef.current.y <= 0) {
+          positionRef.current.y = 0;
+          dir.dy = -dir.dy;
+        } else if (positionRef.current.y + 50 >= screenHeightRef.current) {
+          positionRef.current.y = Math.max(0, screenHeightRef.current - 50);
+          dir.dy = -dir.dy;
+        }
+
+        el.style.transform = `translate3d(${positionRef.current.x}px, ${positionRef.current.y}px, 0)`;
+      }
+      frameId = window.requestAnimationFrame(step);
+    };
+
+    frameId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frameId);
   }, [isBouncing]);
 
   React.useEffect(() => {
-    if (isBouncing) {
-      const colorTimer = setInterval(() => {
-        const randomColor = `#${Math.floor(Math.random() * 16777215).toString(16)}`;
-        setColor(randomColor);
-      }, 1000);
+    if (!isBouncing) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
-      return () => clearInterval(colorTimer);
-    }
+    const colorTimer = window.setInterval(() => {
+      const randomColor = `#${Math.floor(Math.random() * 0xffffff)
+        .toString(16)
+        .padStart(6, '0')}`;
+      setColor(randomColor);
+    }, 1000);
+
+    return () => window.clearInterval(colorTimer);
   }, [isBouncing]);
 
   return (
-    <div
-      className={`${styles.kdIcon} ${isBouncing ? styles.bouncing : ''}`}
-      style={{
-        top: `${currentX}px`,
-        left: `${currentY}px`,
-      }}
-    >
-      <svg width="700pt" height="700pt" version="1.1" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg">
+    <div ref={elementRef} className={`${styles.kdIcon} ${isBouncing ? styles.bouncing : ''}`} aria-hidden="true">
+      <svg width="50" height="50" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg">
         <path
           d="m350 72.137c-183.55 0-332.88 158.86-332.88 347.86h21c0-175 139.91-326.86 311.88-326.86s311.88 151.86 311.88 326.86h21c0-189-149.32-347.86-332.88-347.86z"
           fill="black"

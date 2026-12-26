@@ -20,16 +20,6 @@ const meta = {
     initialPosition: {
       control: 'object',
       description: 'Initial position of the KD (x, y coordinates)',
-      properties: {
-        x: {
-          control: 'number',
-          type: 'number',
-        },
-        y: {
-          control: 'number',
-          type: 'number',
-        },
-      },
     },
   },
 } satisfies Meta<typeof BouncingKd>;
@@ -37,7 +27,208 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof BouncingKd>;
 
-// Standalone KD with bouncing enabled
+function WithProviderDemo() {
+  const { spawnBouncingKd, clearAllBouncingKds } = useBouncingKdContext();
+
+  const handleSpawn = () => {
+    spawnBouncingKd({
+      x: Math.random() * 400,
+      y: Math.random() * 300,
+    });
+  };
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '500px',
+        height: '400px',
+        backgroundColor: '#f0f0f0',
+        border: '2px solid #ccc',
+        borderRadius: '8px',
+        overflow: 'hidden',
+      }}
+    >
+      <div style={{ position: 'absolute', top: '10px', left: '10px', zIndex: 1000, display: 'flex', gap: '10px' }}>
+        <button
+          type="button"
+          onClick={handleSpawn}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#0066d6',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Spawn Bouncing KD
+        </button>
+        <button
+          type="button"
+          onClick={clearAllBouncingKds}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#c82333',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Clear All
+        </button>
+      </div>
+      <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#596168', fontSize: '12px' }}>
+        Click &quot;Spawn Bouncing KD&quot; to add bouncing KDs. Press &quot;Clear All&quot; to remove them.
+      </div>
+    </div>
+  );
+}
+
+function MultipleBouncingDemo() {
+  const { spawnBouncingKd, clearAllBouncingKds } = useBouncingKdContext();
+
+  const handleSpawnMultiple = React.useCallback(() => {
+    for (let i = 0; i < 3; i++) {
+      spawnBouncingKd({
+        x: Math.random() * 400,
+        y: Math.random() * 300,
+      });
+    }
+  }, [spawnBouncingKd]);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      handleSpawnMultiple();
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [handleSpawnMultiple]);
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '500px',
+        height: '400px',
+        backgroundColor: '#e8f4f8',
+        border: '2px solid #17a2b8',
+        borderRadius: '8px',
+        overflow: 'hidden',
+      }}
+    >
+      <div style={{ position: 'absolute', top: '10px', left: '10px', zIndex: 1000, display: 'flex', gap: '10px' }}>
+        <button
+          type="button"
+          onClick={handleSpawnMultiple}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#117a8b',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Spawn 3 KDs
+        </button>
+        <button
+          type="button"
+          onClick={clearAllBouncingKds}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#c82333',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Clear All
+        </button>
+      </div>
+      <div style={{ position: 'absolute', bottom: '10px', left: '10px', color: '#596168', fontSize: '12px' }}>
+        This demo shows multiple bouncing KDs. They will auto-generate on load.
+      </div>
+    </div>
+  );
+}
+
+function EscapeKeyDemoView() {
+  const { spawnBouncingKd, clearAllBouncingKds } = useBouncingKdContext();
+
+  const handleSpawn = React.useCallback(() => {
+    spawnBouncingKd({
+      x: Math.random() * 400,
+      y: Math.random() * 300,
+    });
+  }, [spawnBouncingKd]);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      handleSpawn();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [handleSpawn]);
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '500px',
+        height: '400px',
+        backgroundColor: '#fff3cd',
+        border: '2px solid #ffc107',
+        borderRadius: '8px',
+        overflow: 'hidden',
+      }}
+    >
+      <div style={{ position: 'absolute', top: '10px', left: '10px', zIndex: 1000, display: 'flex', gap: '10px' }}>
+        <button
+          type="button"
+          onClick={handleSpawn}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#ffc107',
+            color: '#1a1a1a',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Spawn KD
+        </button>
+        <button
+          type="button"
+          onClick={clearAllBouncingKds}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#c82333',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Clear All
+        </button>
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '10px',
+          color: '#664d03',
+          fontSize: '14px',
+          fontWeight: 'bold',
+        }}
+      >
+        Tip: Press the &quot;Escape&quot; key to clear all bouncing KDs!
+      </div>
+    </div>
+  );
+}
+
 export const Bouncing: Story = {
   args: {
     isBouncing: true,
@@ -50,7 +241,6 @@ export const Bouncing: Story = {
   },
 };
 
-// Standalone KD that's static
 export const Static: Story = {
   args: {
     isBouncing: false,
@@ -58,7 +248,6 @@ export const Static: Story = {
   },
 };
 
-// KD with custom initial position
 export const CustomPosition: Story = {
   args: {
     isBouncing: true,
@@ -66,81 +255,8 @@ export const CustomPosition: Story = {
   },
 };
 
-// Context-based usage story
 export const WithProvider: Story = {
-  render: () => {
-    const { spawnBouncingKd, clearAllBouncingKds } = useBouncingKdContext();
-
-    const handleSpawn = () => {
-      spawnBouncingKd({
-        x: Math.random() * 400,
-        y: Math.random() * 300,
-      });
-    };
-
-    return (
-      <div
-        style={{
-          position: 'relative',
-          width: '500px',
-          height: '400px',
-          backgroundColor: '#f0f0f0',
-          border: '2px solid #ccc',
-          borderRadius: '8px',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: '10px',
-            left: '10px',
-            zIndex: 1000,
-            display: 'flex',
-            gap: '10px',
-          }}
-        >
-          <button
-            onClick={handleSpawn}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Spawn Bouncing KD
-          </button>
-          <button
-            onClick={clearAllBouncingKds}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#dc3545',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Clear All
-          </button>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '10px',
-            left: '10px',
-            color: '#666',
-            fontSize: '12px',
-          }}
-        >
-          Click "Spawn Bouncing KD" to add bouncing KDs. Press "Clear All" to remove them.
-        </div>
-      </div>
-    );
-  },
+  render: () => <WithProviderDemo />,
   parameters: {
     backgrounds: {
       default: 'light',
@@ -148,92 +264,8 @@ export const WithProvider: Story = {
   },
 };
 
-// Multiple bouncing KDs
 export const MultipleBouncing: Story = {
-  render: () => {
-    const { spawnBouncingKd, clearAllBouncingKds } = useBouncingKdContext();
-
-    const handleSpawnMultiple = () => {
-      for (let i = 0; i < 3; i++) {
-        spawnBouncingKd({
-          x: Math.random() * 400,
-          y: Math.random() * 300,
-        });
-      }
-    };
-
-    React.useEffect(() => {
-      // Spawn a few KDs automatically for this story
-      const timer = setTimeout(() => {
-        handleSpawnMultiple();
-      }, 1000);
-
-      return () => clearTimeout(timer);
-    }, []);
-
-    return (
-      <div
-        style={{
-          position: 'relative',
-          width: '500px',
-          height: '400px',
-          backgroundColor: '#e8f4f8',
-          border: '2px solid #17a2b8',
-          borderRadius: '8px',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: '10px',
-            left: '10px',
-            zIndex: 1000,
-            display: 'flex',
-            gap: '10px',
-          }}
-        >
-          <button
-            onClick={handleSpawnMultiple}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#17a2b8',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Spawn 3 KDs
-          </button>
-          <button
-            onClick={clearAllBouncingKds}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#dc3545',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Clear All
-          </button>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '10px',
-            left: '10px',
-            color: '#666',
-            fontSize: '12px',
-          }}
-        >
-          This demo shows multiple bouncing KDs. They will auto-generate on load.
-        </div>
-      </div>
-    );
-  },
+  render: () => <MultipleBouncingDemo />,
   parameters: {
     backgrounds: {
       default: 'light',
@@ -241,91 +273,8 @@ export const MultipleBouncing: Story = {
   },
 };
 
-// Story showing the escape key functionality
 export const EscapeKeyDemo: Story = {
-  render: () => {
-    const { spawnBouncingKd, clearAllBouncingKds } = useBouncingKdContext();
-
-    const handleSpawn = () => {
-      spawnBouncingKd({
-        x: Math.random() * 400,
-        y: Math.random() * 300,
-      });
-    };
-
-    React.useEffect(() => {
-      // Spawn a KD automatically for this story
-      const timer = setTimeout(() => {
-        handleSpawn();
-      }, 500);
-
-      return () => clearTimeout(timer);
-    }, []);
-
-    return (
-      <div
-        style={{
-          position: 'relative',
-          width: '500px',
-          height: '400px',
-          backgroundColor: '#fff3cd',
-          border: '2px solid #ffc107',
-          borderRadius: '8px',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: '10px',
-            left: '10px',
-            zIndex: 1000,
-            display: 'flex',
-            gap: '10px',
-          }}
-        >
-          <button
-            onClick={handleSpawn}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#ffc107',
-              color: '#212529',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Spawn KD
-          </button>
-          <button
-            onClick={clearAllBouncingKds}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#dc3545',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Clear All
-          </button>
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '10px',
-            left: '10px',
-            color: '#856404',
-            fontSize: '14px',
-            fontWeight: 'bold',
-          }}
-        >
-          🎯 Tip: Press the "Escape" key to clear all bouncing KDs!
-        </div>
-      </div>
-    );
-  },
+  render: () => <EscapeKeyDemoView />,
   parameters: {
     backgrounds: {
       default: 'light',

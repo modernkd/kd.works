@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BrowserRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import '../../i18n';
 import Card from '../../components/modals/Card';
 import { ThemeProvider } from '../ThemeProvider';
@@ -13,11 +12,9 @@ const meta = {
       const storyTheme = context.parameters?.theme || context.globals?.theme || 'light';
       return (
         <ThemeProvider initialTheme={storyTheme}>
-          <HelmetProvider>
-            <BrowserRouter>
-              <Story />
-            </BrowserRouter>
-          </HelmetProvider>
+          <BrowserRouter>
+            <Story />
+          </BrowserRouter>
         </ThemeProvider>
       );
     },

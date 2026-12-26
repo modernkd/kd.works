@@ -9,20 +9,15 @@ interface BeforeInstallPromptEvent extends Event {
 export default function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
-
-  useEffect(() => {
-    // Hide on Puppeteer (headless browser)
-    if (navigator.webdriver) {
-      return;
-    }
-
-    // Check if already installed
+  const [isInstalled, setIsInstalled] = useState(() => {
+    if (typeof window === 'undefined' || navigator.webdriver) return false;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
     const isInWebAppiOS = (window.navigator as { standalone?: boolean }).standalone === true;
+    return isStandalone || isInWebAppiOS;
+  });
 
-    if (isStandalone || isInWebAppiOS) {
-      setIsInstalled(true);
+  useEffect(() => {
+    if (navigator.webdriver || isInstalled) {
       return;
     }
 
@@ -46,7 +41,7 @@ export default function PWAInstallPrompt() {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
-  }, []);
+  }, [isInstalled]);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;

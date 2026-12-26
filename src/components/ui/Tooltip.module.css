@@ -78,3 +78,10 @@
   border-top-color: rgba(0, 0, 0, 0.8);
   border-bottom: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip,
+  .tooltip.center .tooltipContent {
+    animation: none;
+  }
+}

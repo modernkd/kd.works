@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { readdir, stat } from 'fs/promises';
+import { readdir } from 'fs/promises';
 import { join, extname, basename } from 'path';
 
 const PUBLIC_DIR = 'public';

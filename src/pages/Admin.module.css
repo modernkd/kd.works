@@ -1,10 +1,11 @@
 .adminContainer {
-  min-height: calc(100vh - 120px);
-  margin-top: 10rem;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 2rem;
+  align-items: center;
+  padding: calc(5rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 2rem
+    max(1rem, env(safe-area-inset-left, 0px));
   background: var(--fridge-bg-primary, #fff4e6);
 }
 
@@ -93,6 +94,10 @@
   text-align: left;
   border-bottom: 1px solid #eee;
   color: #1a1a1a;
+}
+
+.notesTable td {
+  font-variant-numeric: tabular-nums;
 }
 
 .notesTable th {

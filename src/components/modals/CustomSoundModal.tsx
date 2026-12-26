@@ -91,13 +91,14 @@ function SoundEditor({
       footer={footer}
     >
       <div className={styles.formGroup}>
-        <label className={styles.label}>{t('selectEmoji')}</label>
+        <span className={styles.label}>{t('selectEmoji')}</span>
         {React.createElement('emoji-picker', {
           ref: emojiPickerRef,
+          'aria-label': t('selectEmoji'),
           ['data-theme']: document.documentElement.getAttribute('data-theme'),
           style: {
             width: '100%',
-            height: 'clamp(200px, 32vh, 300px)',
+            height: 'clamp(200px, 32dvh, 300px)',
           },
         })}
         {selectedEmoji && <p className={styles.emojiDisplay}>{selectedEmoji}</p>}

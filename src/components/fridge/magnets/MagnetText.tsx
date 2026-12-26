@@ -4,17 +4,17 @@ import styles from './MagnetText.module.css';
 interface MagnetHeadingProps {
   text: string;
   size?: 'large' | 'medium';
+  as?: 'div' | 'h1' | 'h2';
   onLetterClick?: (letter: string) => void;
 }
 
-export default function MagnetText({ text, size = 'large', onLetterClick }: MagnetHeadingProps) {
-  // Define colors for each letter position
+export default function MagnetText({ text, size = 'large', as: Tag = 'div', onLetterClick }: MagnetHeadingProps) {
   const colors = ['#f6a746', '#00B9ED', '#ED5053', '#00AF4F', '#8E509F', '#F9DE00', '#f6a746'];
 
   return (
-    <div className={`${styles.magnetHeading} ${styles[size]}`}>
+    <Tag className={`${styles.magnetHeading} ${styles[size]}`} aria-label={text}>
       {text.split(' ').map((word, wordIndex) => (
-        <span key={wordIndex} className={styles.word}>
+        <span key={wordIndex} className={styles.word} aria-hidden="true">
           {word.split('').map((letter, index) => (
             <MagnetLetter
               key={index}
@@ -26,6 +26,6 @@ export default function MagnetText({ text, size = 'large', onLetterClick }: Magn
           <MagnetLetter letter=" " color="transparent" />
         </span>
       ))}
-    </div>
+    </Tag>
   );
 }

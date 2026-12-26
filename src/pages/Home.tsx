@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../hooks/useLocale';
 import { useCookieState } from '../hooks/useCookieState';
@@ -57,7 +58,7 @@ export default function Portfolio() {
             <div>
               <p className={styles.intro}>{t('homeIntro')}</p>
               <p className={styles.fridgeLink}>
-                <a href="/fridge">{t('homeFridgeLink')}</a>
+                <Link to="/fridge">{t('homeFridgeLink')}</Link>
               </p>
               <div className={styles.section}>
                 <h2>{t('homeDeveloperJourneyTitle')}</h2>

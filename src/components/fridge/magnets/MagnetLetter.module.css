@@ -1,6 +1,8 @@
 .magnetLetter {
-  font-family: var(--font-bungee), cursive;
+  font-family: var(--font-bungee);
   display: inline-block;
+  min-width: 0.72em;
+  text-align: center;
   color: var(--magnet-letter-color);
   text-shadow:
     -1px -1px 0 #fff9,
