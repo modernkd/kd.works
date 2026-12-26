@@ -1,15 +1,14 @@
 .installPrompt {
   position: fixed;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  inset-inline: max(1rem, env(safe-area-inset-left, 0px));
+  background: linear-gradient(135deg, #5267d6 0%, #6a4194 100%);
   border-radius: 12px;
-  padding: 20px;
+  padding: 1.25rem;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
   z-index: 1000;
   animation: slideUp 0.3s ease-out;
-  max-width: 400px;
+  max-width: min(25rem, calc(100% - 2rem));
   margin: 0 auto;
 }
 
@@ -90,11 +89,17 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
-@media (min-width: 768px) {
+@media (width >= 48em) {
   .installPrompt {
-    bottom: 30px;
-    left: auto;
-    right: 30px;
-    max-width: 350px;
+    bottom: max(1.875rem, env(safe-area-inset-bottom, 0px));
+    inset-inline-start: auto;
+    inset-inline-end: max(1.875rem, env(safe-area-inset-right, 0px));
+    max-width: 21.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .installPrompt {
+    animation: none;
   }
 }

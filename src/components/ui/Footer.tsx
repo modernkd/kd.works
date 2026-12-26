@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './Footer.module.css';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 interface FooterProps {
   locale?: 'en' | 'sv';
   onLocaleChange?: (locale: 'en' | 'sv') => void;
@@ -23,19 +25,27 @@ function FooterContent({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { i18n } = useTranslation();
 
-  // Close dropdown when clicking outside
   useEffect(() => {
+    if (!isDropdownOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsDropdownOpen(false);
+        dropdownRef.current?.querySelector('button')?.focus();
+      }
+    }
 
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [isDropdownOpen]);
 
   const handleLanguageChange = (newLocale: 'en' | 'sv') => {
     i18n.changeLanguage(newLocale);
@@ -76,9 +86,13 @@ function FooterContent({
               aria-expanded={isDropdownOpen}
               aria-haspopup="true"
             >
-              <span className={styles.globeIcon}>🌐</span>
+              <span className={styles.globeIcon} aria-hidden="true">
+                🌐
+              </span>
               <span className={styles.languageText}>{locale === 'en' ? 'English' : 'Svenska'}</span>
-              <span className={styles.caret}>▾</span>
+              <span className={styles.caret} aria-hidden="true">
+                ▾
+              </span>
             </button>
 
             {isDropdownOpen && (
@@ -99,7 +113,7 @@ function FooterContent({
             )}
           </div>
         </div>
-        <p className={styles.footerCopyright}>© {new Date().getFullYear()} kd davis</p>
+        <p className={styles.footerCopyright}>© {CURRENT_YEAR} kd davis</p>
       </div>
     </footer>
   );

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BrowserRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../../i18n';
 import BaseModal from '../../components/modals/BaseModal';
@@ -15,11 +14,9 @@ const meta = {
       const storyTheme = context.parameters?.theme || context.globals?.theme || 'light';
       return (
         <ThemeProvider initialTheme={storyTheme}>
-          <HelmetProvider>
-            <BrowserRouter>
-              <Story />
-            </BrowserRouter>
-          </HelmetProvider>
+          <BrowserRouter>
+            <Story />
+          </BrowserRouter>
         </ThemeProvider>
       );
     },
@@ -45,6 +42,60 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof BaseModal>;
 
+function InteractiveModalStory(args: ComponentProps<typeof BaseModal>) {
+  const [isOpen, setIsOpen] = useState(args.isOpen);
+  return (
+    <>
+      <div style={{ padding: '1rem', fontFamily: 'Arial, sans-serif' }}>
+        <button type="button" onClick={() => setIsOpen(true)}>
+          Open Modal
+        </button>
+      </div>
+      <BaseModal {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+    </>
+  );
+}
+
+function ClosedModalStory(args: ComponentProps<typeof BaseModal>) {
+  const [isOpen, setIsOpen] = useState(args.isOpen);
+  const { t } = useTranslation();
+  return (
+    <>
+      <div style={{ padding: '1rem', fontFamily: 'Arial, sans-serif' }}>
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          style={{
+            height: '4rem',
+            width: '4rem',
+            backgroundColor: '#fef3c7',
+            border: '2px solid #f59e0b',
+            borderRadius: '5px',
+            cursor: 'pointer',
+            zIndex: 10,
+            boxShadow: '2px 2px 5px rgba(0, 0, 0, 0.3)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '9px',
+            fontWeight: 'bold',
+            color: '#333',
+            textAlign: 'center',
+            padding: '3px',
+            transform: 'rotate(-5deg)',
+            transition: 'transform 0.2s ease-in-out',
+            fontFamily: "'Comic Sans MS', cursive, sans-serif",
+          }}
+        >
+          {t('stickyNoteText')}
+        </button>
+      </div>
+      <BaseModal {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
+    </>
+  );
+}
+
 export const Default: Story = {
   args: {
     isOpen: true,
@@ -55,38 +106,22 @@ export const Default: Story = {
   globals: {
     theme: 'light',
   },
-  render: (args) => {
-    const [isOpen, setIsOpen] = useState(args.isOpen);
-    return (
-      <>
-        <div style={{ padding: '1rem', fontFamily: 'Arial, sans-serif' }}>
-          <button onClick={() => setIsOpen(true)}>Open Modal</button>
-        </div>
-        <BaseModal {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
-      </>
-    );
-  },
+  render: (args) => <InteractiveModalStory {...args} />,
 };
 
 export const WithFooter: Story = {
   args: {
     ...Default.args,
-    footer: <button onClick={() => {}}>Action Button</button>,
+    footer: (
+      <button type="button" onClick={() => {}}>
+        Action Button
+      </button>
+    ),
   },
   globals: {
     theme: 'light',
   },
-  render: (args) => {
-    const [isOpen, setIsOpen] = useState(args.isOpen);
-    return (
-      <>
-        <div style={{ padding: '1rem', fontFamily: 'Arial, sans-serif' }}>
-          <button onClick={() => setIsOpen(true)}>Open Modal</button>
-        </div>
-        <BaseModal {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
-      </>
-    );
-  },
+  render: (args) => <InteractiveModalStory {...args} />,
 };
 
 export const DarkMode: Story = {
@@ -101,17 +136,7 @@ export const DarkMode: Story = {
       default: 'dark',
     },
   },
-  render: (args) => {
-    const [isOpen, setIsOpen] = useState(args.isOpen);
-    return (
-      <>
-        <div style={{ padding: '1rem', fontFamily: 'Arial, sans-serif' }}>
-          <button onClick={() => setIsOpen(true)}>Open Modal</button>
-        </div>
-        <BaseModal {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
-      </>
-    );
-  },
+  render: (args) => <InteractiveModalStory {...args} />,
 };
 
 export const Closed: Story = {
@@ -122,48 +147,5 @@ export const Closed: Story = {
   globals: {
     theme: 'light',
   },
-  render: (args) => {
-    const [isOpen, setIsOpen] = useState(args.isOpen);
-    const { t } = useTranslation();
-    return (
-      <>
-        <div style={{ padding: '1rem', fontFamily: 'Arial, sans-serif' }}>
-          <div
-            onClick={() => setIsOpen(true)}
-            style={{
-              height: '4rem',
-              width: '4rem',
-              backgroundColor: '#fef3c7',
-              border: '2px solid #f59e0b',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              zIndex: 10,
-              boxShadow: '2px 2px 5px rgba(0, 0, 0, 0.3)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '9px',
-              fontWeight: 'bold',
-              color: '#333',
-              textAlign: 'center',
-              padding: '3px',
-              transform: 'rotate(-5deg)',
-              transition: 'transform 0.2s ease-in-out',
-              fontFamily: "'Comic Sans MS', cursive, sans-serif",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'rotate(-5deg) scale(1.05)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'rotate(-5deg)';
-            }}
-          >
-            {t('stickyNoteText')}
-          </div>
-        </div>
-        <BaseModal {...args} isOpen={isOpen} onClose={() => setIsOpen(false)} />
-      </>
-    );
-  },
+  render: (args) => <ClosedModalStory {...args} />,
 };

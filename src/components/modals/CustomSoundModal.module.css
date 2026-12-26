@@ -85,8 +85,10 @@
 
 .fileButton {
   width: 100%;
+  min-height: 44px;
   background-color: var(--accent);
-  color: white;
+  color: var(--accent-contrast, #ffffff);
+  font-weight: 500;
   padding: 0.75rem;
   border-radius: 0.25rem;
   border: none;
@@ -108,6 +110,7 @@
 
 .fileHint {
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   margin-top: 0.25rem;
 }
@@ -120,8 +123,10 @@
 
 .submitButton {
   flex: 1;
+  min-height: 44px;
   background-color: var(--success);
-  color: white;
+  color: var(--success-contrast, #ffffff);
+  font-weight: 500;
   padding: 0.5rem;
   border-radius: 0.25rem;
   border: none;

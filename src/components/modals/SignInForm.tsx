@@ -28,6 +28,7 @@ export default function SignInForm({ room, nickname, setNickname, onSignIn }: Si
             id="nickname"
             type="text"
             placeholder={t('roomNicknamePlaceholder')}
+            aria-label={t('roomNicknamePlaceholder')}
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             className={styles.input}

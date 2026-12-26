@@ -8,16 +8,20 @@
   --border: #dee2e6;
   --border-hover: #adb5bd;
   --text-primary: #212529;
-  --text-secondary: #6c757d;
-  --text-muted: #868e96;
-  --accent: #007bff;
-  --accent-hover: #0056b3;
-  --success: #28a745;
-  --success-hover: #1e7e34;
+  --text-secondary: #596168;
+  --text-muted: #5c636a;
+  --accent: #0066d6;
+  --accent-hover: #004ea3;
+  --accent-contrast: #ffffff;
+  --success: #1e7e34;
+  --success-hover: #176329;
+  --success-contrast: #ffffff;
   --warning: #ffc107;
   --warning-hover: #e0a800;
-  --error: #dc3545;
-  --error-hover: #c82333;
+  --warning-contrast: #1a1a1a;
+  --error: #c82333;
+  --error-hover: #a71d2a;
+  --error-contrast: #ffffff;
   --shadow: rgba(0, 0, 0, 0.1);
   --shadow-hover: rgba(0, 0, 0, 0.15);
 
@@ -44,13 +48,17 @@
   --text-secondary: #cccccc;
   --text-muted: #999999;
   --accent: #4dabf7;
-  --accent-hover: #339af0;
+  --accent-hover: #74c0fc;
+  --accent-contrast: #0a0a0a;
   --success: #51cf66;
-  --success-hover: #40c057;
+  --success-hover: #69db7c;
+  --success-contrast: #0a0a0a;
   --warning: #ffd43b;
-  --warning-hover: #fab005;
+  --warning-hover: #ffe066;
+  --warning-contrast: #1a1a1a;
   --error: #ff6b6b;
-  --error-hover: #fa5252;
+  --error-hover: #ff8787;
+  --error-contrast: #0a0a0a;
   --shadow: rgba(0, 0, 0, 0.3);
   --shadow-hover: rgba(0, 0, 0, 0.4);
 
@@ -79,10 +87,31 @@
 
 body {
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans, Arial, Helvetica, sans-serif);
   margin: 0;
   padding: 0;
   line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+@media (pointer: coarse) {
+  :where(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) {
+    font-size: max(16px, 1em);
+  }
 }
 
 /* Markdown content readability in dark mode - WCAG compliant */

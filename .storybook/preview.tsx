@@ -1,7 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
-// @ts-expect-error: Importing CSS files is not recognized by TypeScript
 import '../src/globals.css';
-// @ts-expect-error: Importing CSS files is not recognized by TypeScript
 import '../src/index.css';
 
 // Initialize i18n for Storybook

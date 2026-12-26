@@ -49,7 +49,8 @@ export default function StickyNotes({
     return null;
   }
 
-  const currentNote = notes[currentIndex % notes.length];
+  const safeIndex = currentIndex % notes.length;
+  const currentNote = notes[safeIndex];
 
   return (
     <div className={`${styles.stickyNotesContainer} ${isDarkMode ? styles.dark : ''}`}>
@@ -67,14 +68,14 @@ export default function StickyNotes({
 
       {notes.length > 1 && (
         <div className={styles.navigation}>
-          <button onClick={prevNote} className={styles.navButton}>
-            ‹
+          <button type="button" onClick={prevNote} className={styles.navButton} aria-label="Previous note">
+            <span aria-hidden="true">‹</span>
           </button>
           <span className={styles.noteCounter}>
-            {currentIndex + 1} / {notes.length}
+            {safeIndex + 1} / {notes.length}
           </span>
-          <button onClick={nextNote} className={styles.navButton}>
-            ›
+          <button type="button" onClick={nextNote} className={styles.navButton} aria-label="Next note">
+            <span aria-hidden="true">›</span>
           </button>
         </div>
       )}

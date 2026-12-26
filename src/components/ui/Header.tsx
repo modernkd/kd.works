@@ -32,11 +32,11 @@ export default function Header({
       <div className={styles.headerContent}>
         <span className={styles.navigationContainer}>
           <Link to="/" className={styles.siteTitle}>
-            <h1>kd davis</h1>
+            kd davis
           </Link>
           {showBackLink && (
             <Link to={linkTo} className={styles.backLink}>
-              ← {linkText || t('backToFridge')}
+              <span aria-hidden="true">←</span> {linkText || t('backToFridge')}
             </Link>
           )}
         </span>

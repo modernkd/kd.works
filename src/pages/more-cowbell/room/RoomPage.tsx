@@ -70,13 +70,28 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
     }
   }, [room, roomOverride]);
 
-  const [nickname, setNickname] = useState(roomOverride ? 'Storybook User' : '');
-  const [isSignedIn, setIsSignedIn] = useState(!!roomOverride);
+  const [nickname, setNickname] = useState(() => {
+    if (roomOverride) return 'Storybook User';
+    return typeof localStorage !== 'undefined' ? localStorage.getItem('nickname') || '' : '';
+  });
+  const [isSignedIn, setIsSignedIn] = useState(() => {
+    if (roomOverride) return true;
+    return typeof localStorage !== 'undefined' ? Boolean(localStorage.getItem('nickname')) : false;
+  });
   const [isConnected, setIsConnected] = useState(!!roomOverride);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [users, setUsers] = useState<User[]>(roomOverride ? [{ id: 'storybook-user', name: 'Storybook User' }] : []);
   const [messages, setMessages] = useState<AppMessage[]>([]);
-  const [customSounds, setCustomSounds] = useState<Record<string, string>>({});
+  const [customSounds, setCustomSounds] = useState<Record<string, string>>(() => {
+    if (!room || typeof localStorage === 'undefined') return {};
+    const saved = localStorage.getItem(`customSounds_${room}`);
+    if (!saved) return {};
+    try {
+      return JSON.parse(saved);
+    } catch {
+      return {};
+    }
+  });
   const [selectedEmoji, setSelectedEmoji] = useState<string>('');
   const [showModal, setShowModal] = useState<boolean>(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -84,6 +99,15 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<PartySocket | null>(null);
+
+  const playSound = useCallback((soundFile: string) => {
+    const src = soundFile.startsWith('data:') ? [soundFile] : [`/sounds/${soundFile}`];
+    const sound = new Howl({
+      src,
+      volume: 0.5,
+    });
+    sound.play();
+  }, []);
 
   const handleMessage = useCallback(
     (message: Message) => {
@@ -96,11 +120,15 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
       } else if (message.type === 'usersList') {
         setUsers(message.users || []);
       } else if (message.type === 'userJoined') {
-        setUsers((prev) => [...prev, message.user!]);
-        addMessage(setMessages, t('userJoinedRoom', { name: message.user?.name || 'Someone' }), 'join');
+        if (!message.user) return;
+        const joinedUser = message.user;
+        setUsers((prev) => (prev.some((u) => u.id === joinedUser.id) ? prev : [...prev, joinedUser]));
+        addMessage(setMessages, t('userJoinedRoom', { name: joinedUser.name || 'Someone' }), 'join');
       } else if (message.type === 'userLeft') {
-        setUsers((prev) => prev.filter((u) => u.id !== message.user!.id));
-        addMessage(setMessages, t('userLeftRoom', { name: message.user?.name || 'Someone' }), 'leave');
+        if (!message.user) return;
+        const leftUser = message.user;
+        setUsers((prev) => prev.filter((u) => u.id !== leftUser.id));
+        addMessage(setMessages, t('userLeftRoom', { name: leftUser.name || 'Someone' }), 'leave');
       } else if (message.type === 'soundPlayed') {
         playSound(message.sound!);
         addMessage(
@@ -151,27 +179,9 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
         }
       }
     },
-    [t]
+    [t, playSound]
   );
 
-  const playSound = (soundFile: string) => {
-    const src = soundFile.startsWith('data:') ? [soundFile] : [`/sounds/${soundFile}`];
-    const sound = new Howl({
-      src,
-      volume: 0.5,
-    });
-    sound.play();
-  };
-
-  useEffect(() => {
-    const savedNickname = localStorage.getItem('nickname');
-    if (savedNickname) {
-      setNickname(savedNickname);
-      setIsSignedIn(true);
-    }
-  }, []);
-
-  // Online/offline detection
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -184,18 +194,6 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
-
-  // Load custom sounds from localStorage
-  useEffect(() => {
-    const savedCustomSounds = localStorage.getItem(`customSounds_${room}`);
-    if (savedCustomSounds) {
-      try {
-        setCustomSounds(JSON.parse(savedCustomSounds));
-      } catch (error) {
-        console.error('Failed to parse saved custom sounds:', error);
-      }
-    }
-  }, [room, isOnline]);
 
   useEffect(() => {
     if (isSignedIn && room && nickname.trim() && !roomOverride) {
@@ -219,9 +217,13 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
         });
 
         socket.addEventListener('message', (event: MessageEvent) => {
-          const message: Message = JSON.parse(event.data);
-          handleMessage(message);
-          onSocketMessage?.(message);
+          try {
+            const message: Message = JSON.parse(event.data);
+            handleMessage(message);
+            onSocketMessage?.(message);
+          } catch {
+            /* Ignore malformed frames from peer or proxy. */
+          }
         });
 
         socket.addEventListener('close', () => {
@@ -234,8 +236,6 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
           socket.close();
         };
       } else {
-        // Offline: simulate connection
-        setIsConnected(true);
         addMessage(setMessages, t('offlineModeMessage'), 'join');
       }
     }
@@ -393,7 +393,7 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
     return <SignInForm room={room} nickname={nickname} setNickname={setNickname} onSignIn={handleSignIn} />;
   }
 
-  if (!isConnected) {
+  if (!isConnected && isOnline) {
     return <ConnectingScreen room={room} nickname={nickname} />;
   }
 
@@ -407,7 +407,7 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
           url={`/more-cowbell/room/${encodeURIComponent(room)}`}
         />
       )}
-      <main className={styles.main}>
+      <div className={styles.main}>
         <div className={styles.container}>
           <div className={styles.messages}>
             {messages
@@ -428,7 +428,7 @@ export default function RoomPage({ roomOverride, onSocketMessage, onSocketSend }
             filterFoodEmojis={true}
           />
         </div>
-      </main>
+      </div>
 
       <CustomSoundModal
         isOpen={showModal}

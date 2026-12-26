@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import MagnetText from './magnets/MagnetText';
 import DarkModeToggle from '../ui/DarkModeToggle';
@@ -77,7 +78,9 @@ export default function FreezerSection({
     };
 
     if (isFreezerOpen) {
-      // Start snow when door is open
+      const prefersReducedMotion =
+        typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) return;
       createInterval = window.setInterval(createSnowflake, 200);
       animate();
     } else {
@@ -124,25 +127,35 @@ export default function FreezerSection({
 
       {/* Freezer Door - rotates */}
       <div className={`${styles.freezerDoor} ${isFreezerOpen ? styles.open : ''}`} onClick={handleClick}>
-        <a href="/more-cowbell" className={styles.cowbellMagnet}>
-          🐮🛎️
-        </a>
+        <Link to="/more-cowbell" className={styles.cowbellMagnet} aria-label="Open More Cowbell sound board">
+          <span aria-hidden="true">🐮🛎️</span>
+        </Link>
 
         <div className={styles.magnetTextContainer}>
-          <MagnetText text={t('hiText')} size="large" />
+          <MagnetText text={t('hiText')} size="large" as="h1" />
         </div>
 
         {/* Moose Magnet - Switches to Swedish */}
         <div className={styles.mooseMagnetContainer}>
-          <button onClick={() => setLocale('sv')} className={styles.mooseMagnet}>
-            🫎
+          <button
+            type="button"
+            onClick={() => setLocale('sv')}
+            className={styles.mooseMagnet}
+            aria-label="Byt språk till svenska"
+          >
+            <span aria-hidden="true">🫎</span>
           </button>
         </div>
 
         {/* Eagle Magnet - Switches to English */}
         <div className={styles.eagleMagnetContainer}>
-          <button onClick={() => setLocale('en')} className={styles.eagleMagnet}>
-            🦅
+          <button
+            type="button"
+            onClick={() => setLocale('en')}
+            className={styles.eagleMagnet}
+            aria-label="Switch language to English"
+          >
+            <span aria-hidden="true">🦅</span>
           </button>
         </div>
 
@@ -150,7 +163,13 @@ export default function FreezerSection({
           <DarkModeToggle isDarkMode={isDarkMode} onToggle={onDarkModeToggle} />
         </div>
         <div className={styles.fridgeHandleContainer}>
-          <div className={styles.fridgeHandle} onClick={() => onFreezerToggle()} />
+          <button
+            type="button"
+            className={styles.fridgeHandle}
+            onClick={() => onFreezerToggle()}
+            aria-label={isFreezerOpen ? 'Close freezer door' : 'Open freezer door'}
+            aria-expanded={isFreezerOpen}
+          />
         </div>
         <div className={styles.freezerHighlightRight} />
       </div>

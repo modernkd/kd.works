@@ -1,40 +1,46 @@
 .contactForm {
-  position: absolute;
+  position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-2deg);
-  width: 35vw;
-  height: auto;
+  width: min(88vw, 28rem);
+  max-height: 85dvh;
+  overflow-y: auto;
   background-color: var(--sticky-note);
   border: 2px solid var(--sticky-note-border);
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 1.25rem;
-  z-index: 5;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-
-  @media screen and (max-width: 768px) {
-    width: 80vw;
-    height: auto;
-  }
+  z-index: 1050;
+  box-shadow: 2px 6px 18px rgba(0, 0, 0, 0.3);
 }
 
 .contactTitle {
   text-align: center;
   color: #333;
   font-weight: bold;
+  margin-top: 0;
 }
 
 .contactFormElement {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .formInput,
 .formTextarea {
-  padding: 10px;
-  border: 1px solid #ccc;
+  padding: 0.625rem;
+  border: 1px solid #9e8a6b;
   border-radius: 5px;
+  color: #1f2937;
+  background-color: #fffef5;
+}
+
+.formInput:focus-visible,
+.formTextarea:focus-visible,
+.submitButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .formTextarea {
@@ -42,15 +48,17 @@
 }
 
 .submitButton {
-  padding: 10px;
-  background-color: #4caf50;
-  color: white;
+  padding: 0.625rem;
+  min-height: 44px;
+  background-color: #1e7e34;
+  color: #ffffff;
+  font-weight: 600;
   border: none;
   border-radius: 5px;
   cursor: pointer;
 }
 
 .submitButton:disabled {
-  background-color: #cccccc;
+  background-color: #6c757d;
   cursor: not-allowed;
 }

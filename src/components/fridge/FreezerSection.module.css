@@ -1,5 +1,6 @@
 .freezerSection {
   position: relative;
+  container: freezer / inline-size;
   height: 30rem;
   border: 3px solid color-mix(in srgb, var(--fridge-body-bg), black 40%);
   border-top-right-radius: var(--fridge-outer-border-radius);
@@ -210,10 +211,19 @@
 
 .fridgeHandle {
   composes: handle from './FridgeDoor.module.css';
+  border: none;
+  padding: 0;
 }
 
-.fridgeHandle:hover {
-  transform: scale(1.05);
+.fridgeHandle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fridgeHandle:hover {
+    transform: scale(1.05);
+  }
 }
 
 .fridgeHandle:active {
@@ -296,7 +306,7 @@
     2px 6px 6px #35170966;
 }
 
-@media (max-width: 480px) {
+@container freezer (width < 30rem) {
   .mooseMagnetContainer {
     top: 55%;
     left: 47%;
@@ -304,5 +314,17 @@
   .eagleMagnetContainer {
     top: 60%;
     left: 66%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .freezerDoor,
+  .freezerDoor > *,
+  .freezerInterior,
+  .cowbellMagnet,
+  .mooseMagnet,
+  .eagleMagnet,
+  .fridgeHandle {
+    transition: none;
   }
 }

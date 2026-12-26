@@ -1,9 +1,9 @@
 .backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background-color: rgba(0, 0, 0, 0.2);
   z-index: 4;
 }
@@ -12,22 +12,25 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2rem;
-  padding-top: 6rem;
+  padding: calc(5.5rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 2rem
+    max(1rem, env(safe-area-inset-left, 0px));
   font-family: Arial, Helvetica, sans-serif;
   position: relative;
-  transition: all 0.5s ease-in-out;
+  transition: background-color 0.3s ease;
   border-radius: 1rem;
-  margin: 2rem;
+  margin: 0 auto;
 }
 
 .fridgeBody {
   position: relative;
-
   margin-bottom: 1.25rem;
-  transition: all 0.5s ease-in-out;
-  @media screen and (max-width: 768px) {
-    width: 90dvw;
+  transition: transform 0.5s ease-in-out;
+  max-width: 100%;
+}
+
+@media (width < 48em) {
+  .fridgeBody {
+    width: min(92vw, 32rem);
   }
 }
 
@@ -42,4 +45,11 @@
 
 .fridgeGlow {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fridgeContainer,
+  .fridgeBody {
+    transition: none;
+  }
 }

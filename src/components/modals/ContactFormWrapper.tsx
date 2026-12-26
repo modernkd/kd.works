@@ -11,17 +11,22 @@ export interface ContactFormWrapperProps {
 
 const key = 'queuedContactSubmissions';
 function readQueue(): QueuedSubmission[] {
-  const saved = JSON.parse(localStorage.getItem(key) || '[]');
-  // Older versions saved the form fields directly, without a retry ID.
-  return saved.map((entry: QueuedSubmission | QueuedSubmission['data']) =>
-    'data' in entry
-      ? entry
-      : {
-          id: crypto.randomUUID(),
-          timestamp: Date.now(),
-          data: entry,
-        }
-  );
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(raw)) return [];
+    // Older versions saved the form fields directly, without a retry ID.
+    return raw.map((entry: QueuedSubmission | QueuedSubmission['data']) =>
+      'data' in entry
+        ? entry
+        : {
+            id: crypto.randomUUID(),
+            timestamp: Date.now(),
+            data: entry,
+          }
+    );
+  } catch {
+    return [];
+  }
 }
 
 async function send(entry: QueuedSubmission) {
@@ -32,15 +37,23 @@ async function send(entry: QueuedSubmission) {
   });
 }
 
-async function retry() {
-  if (!navigator.onLine) return;
-  const entries = readQueue();
-  if (!entries.length) return;
-  localStorage.setItem(key, JSON.stringify(entries));
-  for (const entry of entries) {
-    await send(entry);
-    localStorage.setItem(key, JSON.stringify(readQueue().filter((item) => item.id !== entry.id)));
-  }
+let inFlightRetry: Promise<void> | null = null;
+
+function retry() {
+  if (!navigator.onLine) return Promise.resolve();
+  if (inFlightRetry) return inFlightRetry;
+  inFlightRetry = (async () => {
+    const entries = readQueue();
+    if (!entries.length) return;
+    localStorage.setItem(key, JSON.stringify(entries));
+    for (const entry of entries) {
+      await send(entry);
+      localStorage.setItem(key, JSON.stringify(readQueue().filter((item) => item.id !== entry.id)));
+    }
+  })().finally(() => {
+    inFlightRetry = null;
+  });
+  return inFlightRetry;
 }
 
 export default function ContactFormWrapper({

@@ -220,6 +220,26 @@
 
 .fridgeHandle {
   composes: handle from './FridgeDoor.module.css';
+  border: none;
+  padding: 0;
+}
+
+.fridgeHandle:focus-visible,
+.kdMagnetButton:focus-visible,
+.stickyNote:focus-visible,
+.fridgeItem:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.kdMagnetButton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .fridgeHandle:hover {
@@ -311,4 +331,20 @@
     0 2px 0 #f1cf68,
     0 4px 0 #ffe486,
     2px 8px 7px #55250155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fridgeDoor,
+  .fridgeDoor > *,
+  .fridgeInterior,
+  .fridgeHandle,
+  .stickyNote {
+    transition: none;
+  }
+
+  .fridgeItem,
+  .shelfItems,
+  .fridgeItem.clicked {
+    animation: none;
+  }
 }

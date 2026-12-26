@@ -41,7 +41,7 @@ export class Room extends Server<Env> {
       return;
     }
     const user = sender.state;
-    if (!user || typeof emoji !== 'string' || !emoji || emoji.length > 64 || emoji in Object.prototype) return;
+    if (!user || typeof emoji !== 'string' || !emoji.trim() || emoji.length > 64 || emoji in Object.prototype) return;
     if (type === 'sound') {
       const audio = this.clips.get(emoji) ?? soundMap[emoji];
       if (audio) this.broadcast(JSON.stringify({ type: 'soundPlayed', user, emoji, sound: audio }));
@@ -59,8 +59,8 @@ export class Room extends Server<Env> {
           if (!next.delete(emoji)) return;
         } else next.set(emoji, sound);
         const body = JSON.stringify([...next]);
-        if (body.length > 4000000 || next.size > 64) {
-          sender.send(JSON.stringify({ type: 'roomFull' }));
+        if (new TextEncoder().encode(body).byteLength > 4000000 || next.size > 64) {
+          if (sender.readyState === WebSocket.OPEN) sender.send(JSON.stringify({ type: 'roomFull' }));
           return;
         }
         if (next.size) await this.env.CLIPS.put(this.key, body);

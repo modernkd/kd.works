@@ -34,6 +34,7 @@ export default function MoreCowbellHome() {
             <input
               type="text"
               placeholder={t('moreCowbellPlaceholder')}
+              aria-label={t('moreCowbellPlaceholder')}
               value={roomName}
               onChange={(e) => setRoomName(e.target.value)}
               className={styles.input}

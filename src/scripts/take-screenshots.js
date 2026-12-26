@@ -1,22 +1,16 @@
-import puppeteer from 'puppeteer';
+import { chromium } from 'playwright';
 import sharp from 'sharp';
 
 async function takeScreenshots() {
   console.log('Using existing dev server on port 3000');
 
-  const browser = await puppeteer.launch();
-  const page = await browser.newPage();
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 
-  // Listen for console messages and errors
   page.on('console', (msg) => console.log('PAGE LOG:', msg.text()));
   page.on('pageerror', (error) => console.log('PAGE ERROR:', error.message));
 
-  // Set viewport for consistent screenshots
-  await page.setViewport({ width: 1200, height: 630 });
-
   const baseUrl = 'http://localhost:3000';
-
-  // Pages to screenshot
   const pages = [
     { path: '/', filename: 'home-screenshot' },
     { path: '/fridge', filename: 'fridge-screenshot' },
@@ -26,54 +20,29 @@ async function takeScreenshots() {
 
   for (const { path, filename, nickname } of pages) {
     console.log(`Taking screenshot of ${path}...`);
-
-    console.log(`Navigating to ${baseUrl}${path}`);
-    await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle2' });
+    await page.goto(`${baseUrl}${path}`, { waitUntil: 'networkidle' });
 
     if (nickname) {
-      console.log(`Signing in with nickname: ${nickname}`);
       await page.waitForSelector('#nickname');
-      await page.type('#nickname', nickname);
+      await page.fill('#nickname', nickname);
       await page.click('button[type="submit"]');
-      console.log('Signed in, waiting for room to load...');
-      // Wait for room to load
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await page.waitForTimeout(5000);
     } else {
-      console.log('Page loaded, waiting for content...');
-      // Wait a bit for any animations to settle
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await page.waitForTimeout(3000);
     }
 
-    // Check if page has content
-    const title = await page.title();
-    const bodyText = await page.evaluate(() => document.body.innerText.substring(0, 200));
-    console.log(`Page title: "${title}"`);
-    console.log(`Body preview: "${bodyText}..."`);
-    console.log('Taking screenshots...');
-
-    // Take full page screenshot as buffer
-    const fullScreenshotBuffer = await page.screenshot({
-      fullPage: true,
-      type: 'png',
-    });
-
-    // Convert full screenshot to webp
+    const fullScreenshotBuffer = await page.screenshot({ fullPage: true, type: 'png' });
     await sharp(fullScreenshotBuffer).webp({ quality: 90 }).toFile(`public/${filename}-full.webp`);
 
-    // Take the cropped version for social media as buffer
     const croppedScreenshotBuffer = await page.screenshot({
       fullPage: false,
       clip: { x: 0, y: 0, width: 1200, height: 630 },
       type: 'png',
     });
-
-    // Convert cropped screenshot to webp
     await sharp(croppedScreenshotBuffer).webp({ quality: 90 }).toFile(`public/${filename}.webp`);
 
-    // If this is the home screenshot, also copy it as og-image.webp
     if (filename === 'home-screenshot') {
       await sharp(croppedScreenshotBuffer).webp({ quality: 90 }).toFile('public/og-image.webp');
-      console.log('Updated og-image.webp with home screenshot');
     }
 
     console.log(`Saved ${filename}.webp (both full and cropped)`);

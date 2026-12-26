@@ -1,5 +1,4 @@
-/// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vite-plus';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
@@ -11,24 +10,16 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-      },
-    },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         manualChunks: (id) => {
           if (id.includes('node_modules')) {
             if (
-              id.includes('react') ||
-              id.includes('react-dom') ||
+              id.includes('/react/') ||
+              id.includes('/react-dom/') ||
+              id.includes('/scheduler/') ||
               id.includes('react-router') ||
-              id.includes('react-helmet-async') ||
-              id.includes('i18next') ||
-              id.includes('react-i18next')
+              id.includes('i18next')
             ) {
               return 'vendor';
             }
@@ -40,7 +31,41 @@ export default defineConfig({
       },
     },
   },
-  ssr: {
-    noExternal: ['react-router-dom', 'react-helmet-async'],
+  fmt: {
+    semi: true,
+    trailingComma: 'es5',
+    singleQuote: true,
+    printWidth: 120,
+    tabWidth: 2,
+    useTabs: false,
+    ignorePatterns: [
+      'dist/**',
+      'storybook-static/**',
+      'node_modules/**',
+      'package-lock.json',
+      'public/**',
+      'netlify.toml',
+      'wrangler*.jsonc',
+    ],
+  },
+  lint: {
+    ignorePatterns: ['dist/**', 'storybook-static/**', 'node_modules/**', 'public/**'],
+    plugins: ['react', 'typescript', 'react-perf'],
+    rules: {
+      'react/rules-of-hooks': 'error',
+      'react/exhaustive-deps': 'warn',
+    },
+  },
+  test: {
+    include: ['tests/**/*.test.{ts,tsx,js,mjs}'],
+    environment: 'node',
+    server: {
+      deps: {
+        inline: ['partyserver'],
+      },
+    },
+    alias: {
+      'cloudflare:workers': new URL('./tests/cloudflare-workers.mock.ts', import.meta.url).pathname,
+    },
   },
 });
